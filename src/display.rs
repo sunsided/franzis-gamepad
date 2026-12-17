@@ -15,6 +15,7 @@
 
 use core::convert::Infallible;
 
+#[cfg(target_arch = "avr")]
 use ssd1306_ng::{ADDRESS, I2cInterface, PageBuffer, Size, Ssd1306};
 
 use crate::font::{GLYPH_WIDTH, glyph};
@@ -32,7 +33,7 @@ pub const CHAR_WIDTH: i16 = 6;
 pub const CHAR_HEIGHT: i16 = 7;
 
 /// Number of 8-pixel pages on the panel.
-const PAGES: u8 = 8;
+pub const PAGES: u8 = 8;
 
 /// Something that can draw itself, one band at a time.
 pub trait Scene {
@@ -67,6 +68,7 @@ impl Fill {
 }
 
 /// The OLED and the one band all drawing goes through.
+#[cfg(target_arch = "avr")]
 pub struct Display {
     /// The driver, on the board's I²C bus.
     driver: Ssd1306<I2cInterface<arduino_hal::I2c>>,
@@ -74,6 +76,7 @@ pub struct Display {
     band: PageBuffer,
 }
 
+#[cfg(target_arch = "avr")]
 impl Display {
     /// Initializes the panel on `i2c` (address `0x3C`) and clears it.
     ///
@@ -95,10 +98,7 @@ impl Display {
     pub fn render(&mut self, scene: &impl Scene) {
         for page in 0..PAGES {
             self.band.clear(false);
-            scene.draw(&mut Band {
-                pixels: self.band.data_mut(),
-                top: i16::from(page) * 8,
-            });
+            scene.draw(&mut Band::new(self.band.data_mut(), page));
             let _ = self.driver.flush(&self.band, 0, page);
         }
     }
@@ -112,7 +112,15 @@ pub struct Band<'a> {
     top: i16,
 }
 
-impl Band<'_> {
+impl<'a> Band<'a> {
+    /// A band over `pixels` (one byte per column, bit 0 on top) for page `page`, 0 to 7.
+    pub fn new(pixels: &'a mut [u8], page: u8) -> Self {
+        Self {
+            pixels,
+            top: i16::from(page) * 8,
+        }
+    }
+
     /// Whether any of the rows `y .. y + height` falls into this band.
     #[must_use]
     pub fn touches(&self, y: i16, height: i16) -> bool {

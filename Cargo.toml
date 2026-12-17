@@ -22,18 +22,24 @@ test = false
 bench = false
 
 [dependencies]
-panic-halt = "1.0.0"
 ufmt = "0.2.0"
 avr-progmem = { version = "0.4.0", default-features = false }
-ssd1306-ng = "0.1.1"
+ssd1306-ng = "0.1.2"
 # Not yet published; the `no-std` branch adds the allocation-free `fixed` module.
 amaze = { path = "../../amaze/amaze", default-features = false }
 
-[dependencies.arduino-hal]
+[target.'cfg(target_arch = "avr")'.dependencies]
+panic-halt = "1.0.0"
+
+[target.'cfg(target_arch = "avr")'.dependencies.arduino-hal]
 # arduino-hal is not published on crates.io; pinned to a known-good revision.
 git = "https://github.com/Rahix/avr-hal"
 rev = "34c496e53bad16128d0cbae4e10a9e4855e35e87"
 features = ["arduino-uno"]
+
+[target.'cfg(not(target_arch = "avr"))'.dependencies]
+# Only for the PC build of the `handheld` binary, which renders screenshots.
+png = "0.17"
 
 [profile.dev]
 panic = "abort"

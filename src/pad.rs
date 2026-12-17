@@ -1,5 +1,6 @@
 //! The four-way + pad: one push button per direction, each pulling its pin LOW when pressed.
 
+#[cfg(target_arch = "avr")]
 use arduino_hal::port::{Pin, mode};
 
 /// One direction of the + pad.
@@ -41,6 +42,12 @@ impl Button {
 pub struct Buttons(u8);
 
 impl Buttons {
+    /// A snapshot with only `button` held down.
+    #[must_use]
+    pub const fn only(button: Button) -> Self {
+        Self(button.mask())
+    }
+
     /// Whether `button` is held down in this snapshot.
     #[must_use]
     pub const fn is_pressed(self, button: Button) -> bool {
@@ -61,11 +68,13 @@ impl Buttons {
 }
 
 /// The + pad's input pins, configured with the internal pull-ups.
+#[cfg(target_arch = "avr")]
 pub struct Pad {
     /// One pin per button, indexed in [`Button::ALL`] order.
     pins: [Pin<mode::Input<mode::PullUp>>; 4],
 }
 
+#[cfg(target_arch = "avr")]
 impl Pad {
     /// Takes the pad pins, in [`Button::ALL`] order: up (D4), down (D2), left (D3), right (D5).
     #[must_use]

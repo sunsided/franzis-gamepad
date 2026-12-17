@@ -40,9 +40,22 @@ stick pick one; pad right starts it (the joystick click does not work on this bo
 pauses either game: the in-game menu offers RESUME and QUIT TO MENU. Pad up/down or the stick
 choose, pad right confirms, pad left resumes; the stick never confirms.
 
+<p>
+  <img src="docs/splash.png" width="384" alt="Splash screen: GAME ON, PLAYER 1 READY">
+  <img src="docs/menu.png" width="384" alt="Game menu with Volley, Dungeon and Galaxy">
+</p>
+
+The screenshots are rendered on the PC by the firmware's own drawing code
+(`task screenshots`), pixel for pixel what the OLED shows.
+
 ### Volley
 
 Pong against the computer with a spinning beach ball.
+
+<p>
+  <img src="docs/volley.png" width="384" alt="A Volley rally">
+  <img src="docs/pause.png" width="384" alt="The in-game menu over a paused match">
+</p>
 
 - **Move your hand** (right side) with the joystick up and down; the further you push, the
   faster it moves.
@@ -56,21 +69,34 @@ Pong against the computer with a spinning beach ball.
 
 ### Dungeon
 
-A first-person walk through a maze, after retroui's Dungeon: pull the lever to open the gate,
+A first-person walk through a maze, after the Dungeon game in
+[retroui](https://github.com/sunsided/retroui): pull the lever to open the gate,
 find the key behind it, unlock the door and take the stairs out.
+
+<p>
+  <img src="docs/dungeon.png" width="384" alt="A corridor of the dungeon in first person">
+  <img src="docs/dungeon-map.png" width="384" alt="The map of the walls seen so far">
+</p>
 
 - **Walk** with the stick up and down, **turn** with it left and right.
 - **Act** with pad down on what is in front of you: pull the lever, open the gate or the door,
   pick up the key lying nearby.
 - **Map** with pad left: shows every wall you have seen; lever and stairs blink.
-- Every run is a new maze, generated on the chip with `amaze`'s allocation-free `fixed`
-  module (8 × 6 cells). `amaze` is a path dependency on its unmerged `no-std` branch at
-  `../../amaze`.
+- Every run is a new maze, generated on the chip with the allocation-free `fixed` module of
+  [amaze](https://github.com/sunsided/amaze) (8 × 6 cells). `amaze` is a path dependency on
+  its unmerged `no-std` branch at `../../amaze`.
 
 ### Galaxy
 
 A chart of procedurally generated star systems to browse: eight galaxies of 128 systems,
-all unfolding from three 16-bit seed words, nothing stored.
+all unfolding from three 16-bit seed words, nothing stored. The idea comes from
+[elite-galaxies](https://github.com/sunsided/elite-galaxies), a rebuild of Elite's
+generator; this one has its own seeds, twist, syllables and phrases.
+
+<p>
+  <img src="docs/galaxy.png" width="384" alt="The galaxy chart with a system selected">
+  <img src="docs/galaxy-system.png" width="384" alt="A system page with facts and description">
+</p>
 
 - **Move the cursor** with the stick; the nearest system is selected.
 - **Pad right** opens the system's page: economy, government, tech level, population and a
@@ -95,6 +121,7 @@ Needs:
 task build    # release build: target/avr-none/release/{handheld,input-map}.elf
 task lint     # rustfmt check + pedantic clippy
 task doc      # docs, private items included
+task screenshots  # render the screens to docs/*.png on the PC
 ```
 
 ## Flashing
@@ -139,9 +166,10 @@ python3 tools/dump_flash.py /dev/ttyUSB0 build/app.bin --write
 
 | Path | What |
 |---|---|
-| `src/lib.rs` + modules | Board support: pad, joystick, buzzer (Timer0 tones), clock (Timer1), banded display with a 5×7 font, EEPROM records |
+| `src/lib.rs` + modules | Board support: pad, joystick, buzzer (Timer0 tones), clock (Timer1), banded display with a 5×7 font, EEPROM records; the display goes through [ssd1306-ng](https://github.com/sunsided/ssd1306) |
 | `src/main.rs`, `src/app/` | Game firmware: splash, menu, Volley, Dungeon (fixed-point raycaster), Galaxy |
 | `src/bin/input_map.rs` | Input-mapping diagnostic |
 | `sketches/oled_probe` | I2C scan and SSD1306 test pattern |
 | `sketches/input_map` | Arduino version of the input-mapping demo |
 | `tools/dump_flash.py` | Chunked flash reader/writer for the bootloader |
+| `src/screenshots.rs`, `docs/` | PC build of the game binary that renders the screens; the rendered PNGs |

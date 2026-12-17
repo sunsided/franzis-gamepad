@@ -14,6 +14,7 @@
 //! A fresh chip reads all `0xFF`, which fails the magic check and yields [`Records::default`].
 //! [`Records::save`] only writes bytes that differ, so EEPROM wear is negligible.
 
+#[cfg(target_arch = "avr")]
 use arduino_hal::Eeprom;
 
 /// Marks a valid record block.
@@ -26,6 +27,7 @@ const VERSION: u8 = 1;
 const LEN: usize = 7;
 
 /// EEPROM offset of the block.
+#[cfg(target_arch = "avr")]
 const OFFSET: u16 = 0;
 
 /// The player's records against the computer.
@@ -41,6 +43,7 @@ pub struct Records {
 
 impl Records {
     /// Reads the records, falling back to defaults if the block is missing or corrupt.
+    #[cfg(target_arch = "avr")]
     #[must_use]
     pub fn load(eeprom: &Eeprom) -> Self {
         let mut bytes = [0; LEN];
@@ -52,6 +55,7 @@ impl Records {
     }
 
     /// Writes the records, touching only the bytes that changed.
+    #[cfg(target_arch = "avr")]
     pub fn save(&self, eeprom: &mut Eeprom) {
         for (offset, byte) in (OFFSET..).zip(self.encode()) {
             if eeprom.read_byte(offset) != byte {

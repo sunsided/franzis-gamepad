@@ -1,0 +1,3 @@
+# The firmware runs on AVR, where pointers are 2 bytes and a reference beats copying even
+# small values. The PC build (screenshots) would otherwise ask for the 64-bit trade-off.
+trivial-copy-size-limit = 2

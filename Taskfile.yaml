@@ -13,6 +13,15 @@ vars:
   # Task does not override OS env vars such as PATH, so commands prefix it themselves.
   WITH_AVR: PATH="{{.AVR_BIN}}:$PATH"
 
+  # The PC build of the game binary renders screenshots. It drops the AVR rustflags and
+  # builds std, which the repository-wide build-std = ["core"] otherwise leaves out.
+  HOST:
+    sh: "rustc -vV | sed -n 's/^host: //p'"
+  ON_HOST: 'CARGO_ENCODED_RUSTFLAGS= cargo'
+  HOST_ARGS: >-
+    --release --bin handheld --target {{.HOST}}
+    --config 'unstable.build-std=["std","panic_abort"]'
+
 tasks:
   build:
     desc: Build the firmware (release)
@@ -24,6 +33,7 @@ tasks:
     cmds:
       - cargo fmt --check
       - '{{.WITH_AVR}} cargo clippy --release -- -D warnings'
+      - '{{.ON_HOST}} clippy {{.HOST_ARGS}} -- -D warnings'
 
   doc:
     desc: Build the docs, private items included
@@ -36,6 +46,11 @@ tasks:
     cmds:
       - '{{.WITH_AVR}} avr-objcopy -O binary {{.ELF}} {{.BIN}}'
       - python3 tools/dump_flash.py {{.PORT}} {{.BIN}} --write
+
+  screenshots:
+    desc: Render the game's screens to docs/*.png, on the PC, with the firmware's drawing code
+    cmds:
+      - '{{.ON_HOST}} run {{.HOST_ARGS}} -- docs'
 
   monitor:
     desc: Print the serial log (115200 baud); resets the board on open

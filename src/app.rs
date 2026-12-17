@@ -97,6 +97,10 @@ pub enum Sound {
 
 /// What the hardware loop should do after a frame.
 #[derive(Default)]
+#[cfg_attr(
+    not(target_arch = "avr"),
+    expect(dead_code, reason = "only the firmware plays sounds and saves records")
+)]
 pub struct Events {
     /// A sound to start, replacing any playing one.
     pub sound: Option<Sound>,
@@ -170,6 +174,10 @@ impl App {
     }
 
     /// The player's records.
+    #[cfg_attr(
+        not(target_arch = "avr"),
+        expect(dead_code, reason = "only the firmware saves records")
+    )]
     pub fn records(&self) -> Records {
         self.records
     }

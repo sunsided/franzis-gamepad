@@ -1,7 +1,16 @@
 # franzis-gamepad
 
-Firmware experiments for the FRANZIS "Spiele Programmieren mit KI" handheld: an
-ATmega328P board with an OLED, a + pad, an analog stick and a piezo buzzer.
+Firmware experiments for the FRANZIS
+["Spiele programmieren mit KI"](https://www.franzis.de/bausaetze/elektronik-und-elektrotechnik/spiele-programmieren-mit-ki-maker-kit)
+handheld: an ATmega328P board with an OLED, a + pad, an analog stick and a piezo buzzer.
+
+As hardware goes, it is obsolete on arrival. The ATmega328P is the chip of the 2010 Arduino
+Uno, and Microchip lists it as
+["Not Recommended for new designs"](https://www.microchip.com/en-us/product/ATmega328P);
+its 32 KB of flash and 2 KB of RAM at 16 MHz are a tight fit by 2026's standards (the three
+games here fill all but a few bytes of the flash). The display is black and white, and the
+joystick click doesn't work, at least not on my unit. Still, it is an easy way to get a
+gamepad-sized platform with buttons, a stick, a screen and a beeper to toy around with.
 
 ## Board
 

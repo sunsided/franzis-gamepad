@@ -1,4 +1,4 @@
-//! Input mapping demo for the FRANZIS "Spiele Programmieren mit KI" handheld (`ATmega328P`).
+//! Input mapping demo for the FRANZIS "Spiele programmieren mit KI" handheld (`ATmega328P`).
 //!
 //! Shows the + pad buttons and the raw joystick axes on the OLED, beeps on every new button
 //! press, and logs each change over serial at 115200 baud.

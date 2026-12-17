@@ -13,6 +13,7 @@ import serial
 
 FLASH = 32768
 PAGE = 128
+BOOTLOADER = 0x7E00  # Optiboot occupies the last 512 bytes
 SYNC = b"\x30\x20"
 
 
@@ -75,11 +76,14 @@ def write(port: serial.Serial, image: bytes) -> None:
 
 
 def main() -> None:
-    port = serial.Serial(sys.argv[1], 115200, timeout=0.3)
     if sys.argv[3:] == ["--write"]:
         with open(sys.argv[2], "rb") as f:
-            write(port, f.read())
+            image = f.read()
+        if len(image) > BOOTLOADER:
+            sys.exit(f"image is {len(image)} bytes; writing past 0x{BOOTLOADER:04x} would overwrite the bootloader")
+        write(serial.Serial(sys.argv[1], 115200, timeout=0.3), image)
         return
+    port = serial.Serial(sys.argv[1], 115200, timeout=0.3)
     data = bytearray()
     sessions = 0
     while len(data) < FLASH:

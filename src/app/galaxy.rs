@@ -178,10 +178,10 @@ fn draw_page(band: &mut Band<'_>, system: System) {
     system.write_name(&mut name);
     band.title(name.as_bytes(), 1);
 
-    band.text("ECONOMY", 0, 18);
-    band.text(system.economy_name().as_bytes(), 8 * CHAR_WIDTH, 18);
-    band.text("RULED BY", 0, 26);
-    band.text(system.government_name().as_bytes(), 9 * CHAR_WIDTH, 26);
+    band.text("ECONOMY", 0, 17);
+    band.text(system.economy_name().as_bytes(), 8 * CHAR_WIDTH, 17);
+    band.text("RULED BY", 0, 25);
+    band.text(system.government_name().as_bytes(), 9 * CHAR_WIDTH, 25);
 
     let mut line = Line::default();
     let population = system.population();
@@ -192,7 +192,7 @@ fn draw_page(band: &mut Band<'_>, system: System) {
         population / 10,
         population % 10
     );
-    band.text(line.as_bytes(), 0, 34);
+    band.text(line.as_bytes(), 0, 33);
 
     // NAME IS <repute> FOR / ITS <look> <landmark> / AND ITS <speciality>.
     let [repute, look, landmark, speciality] = system.description();
@@ -200,20 +200,20 @@ fn draw_page(band: &mut Band<'_>, system: System) {
     line.push_bytes(b" IS ");
     push_word(&mut line, repute);
     line.push_bytes(b" FOR");
-    band.text(line.as_bytes(), 0, 42);
+    band.text(line.as_bytes(), 0, 41);
 
     let mut line = Line::default();
     line.push_bytes(b"ITS ");
     push_word(&mut line, look);
     line.push_bytes(b" ");
     push_word(&mut line, landmark);
-    band.text(line.as_bytes(), 0, 50);
+    band.text(line.as_bytes(), 0, 49);
 
     let mut line = Line::default();
     line.push_bytes(b"AND ITS ");
     push_word(&mut line, speciality);
     line.push_bytes(b".");
-    band.text(line.as_bytes(), 0, 58);
+    band.text(line.as_bytes(), 0, 57);
 }
 
 /// Appends word number `index` to `line`.

@@ -24,8 +24,11 @@ const GRID_LINE: i32 = 20;
 /// The key seen up close, 9 × 4, bit 0 on the left.
 const KEY_BIG: [u16; 4] = [0b0_0000_0110, 0b1_1111_1001, 0b1_0100_1001, 0b0_0000_0110];
 
-/// The key seen from afar, 5 × 3.
-const KEY_SMALL: [u16; 3] = [0b0_0011, 0b1_1111, 0b0_1011];
+/// Width of [`KEY_BIG`] in dots.
+const KEY_WIDTH: i16 = 9;
+
+/// Rows of [`KEY_BIG`].
+const KEY_ROWS: i16 = 4;
 
 /// Camera plane half-width, as in [`super::raycast`]: 0.66 in 8.8.
 const PLANE: i32 = 169;
@@ -218,10 +221,28 @@ fn draw_key(band: &mut Band<'_>, world: &World, hits: &Sight) {
         return;
     }
 
-    let floor = HORIZON + i16::try_from(size * 3 / 8).unwrap_or(HEIGHT);
-    if size > 40 {
-        band.sprite(screen_x - 4, floor - 2, &KEY_BIG);
-    } else {
-        band.sprite(screen_x - 2, floor - 1, &KEY_SMALL);
+    // Floats a fifth of a wall below the eyes, scaled with distance, 1 to 4 pixels per dot.
+    let scale = i16::try_from(size / 16).unwrap_or(4).clamp(1, 4);
+    let center_y = HORIZON + i16::try_from(size / 5).unwrap_or(HEIGHT);
+    draw_scaled_key(band, screen_x, center_y, scale);
+}
+
+/// Draws [`KEY_BIG`] centered on `(x, y)` with each dot `scale` pixels wide, on a cleared
+/// border so it stands out from the floor dots.
+fn draw_scaled_key(band: &mut Band<'_>, x: i16, y: i16, scale: i16) {
+    let (width, height) = (KEY_WIDTH * scale, KEY_ROWS * scale);
+    let (left, top) = (x - width / 2, y - height / 2);
+    if !band.touches(top - 2, height + 4) {
+        return;
+    }
+
+    band.clear_rect(left - 2, top - 2, width + 4, height + 4);
+    for (row, bits) in (0..).zip(KEY_BIG) {
+        for column in 0..KEY_WIDTH {
+            if bits & (1 << column) != 0 {
+                let (px, py) = (left + column * scale, top + row * scale);
+                band.fill_rect(px, py, scale, scale, Fill::Solid);
+            }
+        }
     }
 }

@@ -5,8 +5,10 @@ vars:
   AVR_BIN:
     sh: ls -d $HOME/.arduino15/packages/arduino/tools/avr-gcc/*/bin | tail -1
   PORT: '{{.PORT | default "/dev/ttyUSB0"}}'
-  ELF: target/avr-none/release/input-map.elf
-  BIN: target/avr-none/release/input-map.bin
+  # Which firmware to flash: handheld (the games) or input-map (the input diagnostic).
+  FIRMWARE: '{{.FIRMWARE | default "handheld"}}'
+  ELF: target/avr-none/release/{{.FIRMWARE}}.elf
+  BIN: target/avr-none/release/{{.FIRMWARE}}.bin
 
   # Task does not override OS env vars such as PATH, so commands prefix it themselves.
   WITH_AVR: PATH="{{.AVR_BIN}}:$PATH"
@@ -26,10 +28,10 @@ tasks:
   doc:
     desc: Build the docs, private items included
     cmds:
-      - '{{.WITH_AVR}} cargo doc --release --document-private-items'
+      - '{{.WITH_AVR}} cargo doc --release --no-deps --document-private-items'
 
   flash:
-    desc: Build and flash over the bootloader (avrdude fails on this board; see tools/dump_flash.py)
+    desc: Build and flash FIRMWARE (default handheld) over the bootloader; avrdude fails on this board
     deps: [build]
     cmds:
       - '{{.WITH_AVR}} avr-objcopy -O binary {{.ELF}} {{.BIN}}'

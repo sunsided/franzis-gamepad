@@ -33,6 +33,40 @@ dead zone. A6 and A7 are not connected and float.
 The kit's documentation puts the joystick click on D3, shared with pad left. On the board
 this was measured on, the click never pulls D3 (or any other pin) LOW.
 
+## Games
+
+The default firmware boots to a splash screen and a menu with two games. Pad up/down or the
+stick pick one; pad right starts it (the joystick click does not work on this board). Pad up
+pauses either game: the in-game menu offers RESUME and QUIT TO MENU. Pad up/down or the stick
+choose, pad right confirms, pad left resumes; the stick never confirms.
+
+### Volley
+
+Pong against the computer with a spinning beach ball.
+
+- **Move your hand** (right side) with the joystick up and down; the further you push, the
+  faster it moves.
+- **Continue** after a match with any pad button. A quit match does not count toward the
+  records.
+- **Sound** stays between 1.0 and 1.6 kHz, away from the piezo's loud resonance at ~2.7 kHz.
+- First to 7 wins. Hitting the ball near the end of your hand sends it off at a steeper angle;
+  every return speeds it up a little.
+- **Records** (longest rally, win streak and best streak) are kept in the chip's EEPROM and
+  survive power-off. A record block is only rewritten when a value changes.
+
+### Dungeon
+
+A first-person walk through a maze, after retroui's Dungeon: pull the lever to open the gate,
+find the key behind it, unlock the door and take the stairs out.
+
+- **Walk** with the stick up and down, **turn** with it left and right.
+- **Act** with pad down on what is in front of you: pull the lever, open the gate or the door,
+  pick up the key lying nearby.
+- **Map** with pad left: shows every wall you have seen; lever and stairs blink.
+- Every run is a new maze, generated on the chip with `amaze`'s allocation-free `fixed`
+  module (8 × 6 cells). `amaze` is a path dependency on its unmerged `no-std` branch at
+  `../../amaze`.
+
 ## Building
 
 Needs:
@@ -41,9 +75,12 @@ Needs:
 - `avr-gcc` as the linker. The Taskfile uses the one from the Arduino AVR core:
   `arduino-cli core install arduino:avr`.
 - [Task](https://taskfile.dev) and Python 3 with `pyserial`.
+- `amaze` checked out at `../../amaze`, on its `no-std` branch, for the Dungeon's level
+  generator. It is not published with that module yet; `Cargo.toml` uses a path dependency,
+  so a fresh clone of this repository alone does not build.
 
 ```sh
-task build    # release build: target/avr-none/release/input-map.elf
+task build    # release build: target/avr-none/release/{handheld,input-map}.elf
 task lint     # rustfmt check + pedantic clippy
 task doc      # docs, private items included
 ```
@@ -56,7 +93,8 @@ it: it resets the board via DTR, resumes where it left off, and verifies every w
 by reading it back.
 
 ```sh
-task flash                       # build, convert to .bin, write over /dev/ttyUSB0
+task flash                       # build, convert to .bin, write the game over /dev/ttyUSB0
+task flash FIRMWARE=input-map    # the input diagnostic instead
 task flash PORT=/dev/ttyUSB1     # other port
 task monitor                     # serial log at 115200 baud (resets the board)
 ```
@@ -89,7 +127,9 @@ python3 tools/dump_flash.py /dev/ttyUSB0 build/app.bin --write
 
 | Path | What |
 |---|---|
-| `src/` | Rust input-mapping demo (`avr-hal`, `ssd1306` in terminal mode) |
+| `src/lib.rs` + modules | Board support: pad, joystick, buzzer (Timer0 tones), clock (Timer1), banded display with a 5×7 font, EEPROM records |
+| `src/main.rs`, `src/app/` | Game firmware: splash, menu, Volley, Dungeon (fixed-point raycaster) |
+| `src/bin/input_map.rs` | Input-mapping diagnostic |
 | `sketches/oled_probe` | I2C scan and SSD1306 test pattern |
 | `sketches/input_map` | Arduino version of the input-mapping demo |
 | `tools/dump_flash.py` | Chunked flash reader/writer for the bootloader |

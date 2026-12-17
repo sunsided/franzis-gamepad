@@ -5,16 +5,28 @@ edition = "2024"
 publish = false
 description = "Firmware for the FRANZIS \"Spiele Programmieren mit KI\" ATmega328P handheld"
 
+[lib]
+test = false
+bench = false
+
+[[bin]]
+name = "handheld"
+path = "src/main.rs"
+test = false
+bench = false
+
 [[bin]]
 name = "input-map"
-path = "src/main.rs"
+path = "src/bin/input_map.rs"
 test = false
 bench = false
 
 [dependencies]
 panic-halt = "1.0.0"
 ufmt = "0.2.0"
-ssd1306 = "0.10.0"
+ssd1306-ng = "0.1.0"
+# Not yet published; the `no-std` branch adds the allocation-free `fixed` module.
+amaze = { path = "../../amaze/amaze", default-features = false }
 
 [dependencies.arduino-hal]
 # arduino-hal is not published on crates.io; pinned to a known-good revision.
@@ -25,14 +37,14 @@ features = ["arduino-uno"]
 [profile.dev]
 panic = "abort"
 lto = true
-opt-level = "s"
+opt-level = "z"
 
 [profile.release]
 panic = "abort"
 codegen-units = 1
 debug = true
 lto = true
-opt-level = "s"
+opt-level = "z"
 
 [lints.rust]
 missing_docs = "deny"

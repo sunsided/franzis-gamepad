@@ -23,6 +23,7 @@ pub struct Position {
 
 impl Position {
     /// Whether this reading differs from `other` by more than ADC noise on either axis.
+    #[must_use]
     pub const fn moved_from(self, other: Self) -> bool {
         self.x.abs_diff(other.x) > NOISE || self.y.abs_diff(other.y) > NOISE
     }
@@ -38,6 +39,7 @@ pub struct Joystick {
 
 impl Joystick {
     /// Wraps the already-configured analog pins A0 (X) and A1 (Y).
+    #[must_use]
     pub fn new(x: Pin<mode::Analog, PC0>, y: Pin<mode::Analog, PC1>) -> Self {
         Self { x, y }
     }

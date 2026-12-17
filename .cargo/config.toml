@@ -1,0 +1,7 @@
+[build]
+target = "avr-none"
+rustflags = ["-C", "target-cpu=atmega328p"]
+rustdocflags = ["-C", "target-cpu=atmega328p"]
+
+[unstable]
+build-std = ["core"]

@@ -1,14 +1,16 @@
 //! A 5×7 pixel font for ASCII 32 (space) to 95 (`_`); lowercase letters draw as uppercase.
 //!
 //! Each glyph is five column bytes, bit 0 at the top, the same layout as an SSD1306 page, so
-//! a glyph column lands in a band with one shift. The table costs 320 bytes of RAM on AVR,
-//! where read-only data is copied to RAM at start-up.
+//! a glyph column lands in a band with one shift. The table stays in flash: ordinary
+//! read-only data is copied into RAM at start-up on AVR, and would cost 320 of its 2048
+//! bytes.
 
 /// Width of a glyph in pixels; characters advance by one more for spacing.
 pub const GLYPH_WIDTH: usize = 5;
 
-/// The glyphs for ASCII 32 to 95, in order.
-const GLYPHS: [[u8; GLYPH_WIDTH]; 64] = [
+avr_progmem::progmem! {
+    /// The glyphs for ASCII 32 to 95, in order.
+    static progmem GLYPHS: [[u8; GLYPH_WIDTH]; 64] = [
     [0x00, 0x00, 0x00, 0x00, 0x00], //
     [0x00, 0x00, 0x5F, 0x00, 0x00], // !
     [0x00, 0x07, 0x00, 0x07, 0x00], // "
@@ -73,15 +75,17 @@ const GLYPHS: [[u8; GLYPH_WIDTH]; 64] = [
     [0x00, 0x41, 0x41, 0x7F, 0x00], // ]
     [0x04, 0x02, 0x01, 0x02, 0x04], // ^
     [0x40, 0x40, 0x40, 0x40, 0x40], // _
-];
+    ];
+}
 
 /// The glyph for `byte`, or `?` for characters the font lacks.
 #[must_use]
-pub fn glyph(byte: u8) -> &'static [u8; GLYPH_WIDTH] {
-    let upper = byte.to_ascii_uppercase();
-    let index = usize::from(upper.wrapping_sub(b' '));
-    GLYPHS
-        .get(index)
-        .or(GLYPHS.get(usize::from(b'?' - b' ')))
-        .unwrap_or(&[0; GLYPH_WIDTH])
+pub fn glyph(byte: u8) -> [u8; GLYPH_WIDTH] {
+    let index = usize::from(byte.to_ascii_uppercase().wrapping_sub(b' '));
+    let known = index < GLYPHS.len();
+    GLYPHS.load_at(if known {
+        index
+    } else {
+        usize::from(b'?' - b' ')
+    })
 }

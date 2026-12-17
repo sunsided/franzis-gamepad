@@ -43,6 +43,7 @@ const CANDIDATES: usize = 8;
 
 /// One try: a maze, then places for everything. Not every maze has them. Slow (a large part
 /// of a second), so callers make one try per frame and keep the screen moving.
+#[inline(never)]
 pub fn attempt(rng: &mut impl FixedRng) -> Option<Level> {
     let mut bits = [0; MAZE_BYTES];
     let mut scratch = [0; MAZE_BYTES];
@@ -59,12 +60,8 @@ pub fn attempt(rng: &mut impl FixedRng) -> Option<Level> {
     let door = [maze.neighbours(exit).next()?, exit];
 
     let gate = pick_gate(&mut maze, &mut dist, start, exit, rng)?;
-    let lever = farthest_on_side(&mut maze, &mut dist, gate, gate[0], |cell, maze| {
-        cell != start && maze.degree(cell) == 1
-    })?;
-    let key = farthest_on_side(&mut maze, &mut dist, gate, gate[1], |cell, _| {
-        cell != door[0] && cell != exit
-    })?;
+    let lever = farthest_on_side(&mut maze, &mut dist, gate, gate[0], [start, start], true)?;
+    let key = farthest_on_side(&mut maze, &mut dist, gate, gate[1], [door[0], exit], false)?;
 
     let (lever_wall, stairs) = (end_wall(&maze, lever)?, end_wall(&maze, exit)?);
     // Back to back, lever and stairs would need the same wall.
@@ -81,6 +78,7 @@ pub fn attempt(rng: &mut impl FixedRng) -> Option<Level> {
 
 /// A random bridge, big enough on both sides, with the start before it and the stairs
 /// behind it. Returns its cells: before, then behind.
+#[inline(never)]
 fn pick_gate(
     maze: &mut FixedMaze,
     dist: &mut [u8; CELLS],
@@ -112,19 +110,24 @@ fn pick_gate(
         })
 }
 
-/// The cell farthest from `from` on its side of the closed `gate` that `wanted` accepts.
+/// The cell farthest from `from` on its side of the closed `gate`, other than the cells in
+/// `skip`, and only among dead ends if `dead_end`. Not generic over a filter, so it is
+/// compiled once: flash is short.
+#[inline(never)]
 fn farthest_on_side(
     maze: &mut FixedMaze,
     dist: &mut [u8; CELLS],
     gate: [u8; 2],
     from: u8,
-    wanted: impl Fn(u8, &FixedMaze) -> bool,
+    skip: [u8; 2],
+    dead_end: bool,
 ) -> Option<u8> {
     with_closed(maze, dist, gate, from);
+    let wanted = |cell: u8| !skip.contains(&cell) && (!dead_end || maze.degree(cell) == 1);
 
     (0..maze.cell_count())
         .zip(dist.iter())
-        .filter(|&(cell, distance)| *distance != UNREACHED && wanted(cell, maze))
+        .filter(|&(cell, distance)| *distance != UNREACHED && wanted(cell))
         .max_by_key(|&(_, distance)| *distance)
         .map(|(cell, _)| cell)
 }
@@ -138,6 +141,7 @@ fn with_closed(maze: &mut FixedMaze, dist: &mut [u8; CELLS], [a, b]: [u8; 2], fr
 }
 
 /// The wall bits of the tile grid: everything is wall but the cells and open passages.
+#[inline(never)]
 fn walls(maze: &FixedMaze) -> [u8; WALL_BYTES] {
     let mut level = Level {
         walls: [0xFF; WALL_BYTES],

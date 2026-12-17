@@ -213,7 +213,7 @@ impl Band<'_> {
 
         let mut left = x;
         for &byte in text {
-            self.glyph(glyph(byte), left, y, scale);
+            self.glyph(&glyph(byte), left, y, scale);
             left += CHAR_WIDTH * scale;
         }
     }
@@ -254,6 +254,31 @@ impl Line {
     #[must_use]
     pub fn as_bytes(&self) -> &[u8] {
         self.bytes.get(..self.len).unwrap_or_default()
+    }
+}
+
+impl Line {
+    /// Appends ASCII `bytes`, as far as they fit.
+    pub fn push_bytes(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            let Some(slot) = self.bytes.get_mut(self.len) else {
+                break;
+            };
+            *slot = byte;
+            self.len += 1;
+        }
+    }
+
+    /// Number of bytes written so far.
+    #[must_use]
+    pub const fn len(&self) -> usize {
+        self.len
+    }
+
+    /// Whether nothing was written yet.
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.len == 0
     }
 }
 

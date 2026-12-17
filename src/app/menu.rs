@@ -1,4 +1,4 @@
-//! The game menu: Volley and Dungeon, plus the stored Volley records.
+//! The game menu: Volley, Dungeon and Galaxy, plus the stored Volley records.
 //!
 //! Pad up and down, or a flick of the stick, pick a game; pad right starts it. The stick
 //! never confirms anything.
@@ -13,11 +13,11 @@ use super::{Flick, Input};
 /// Frames per half blink of the cursor: on for 15, off for 15.
 const BLINK: u8 = 15;
 
-/// Screen row of the first entry; the second is [`ENTRY_GAP`] below.
-const FIRST_ENTRY: i16 = 14;
+/// Screen row of the first entry; each next one is [`ENTRY_GAP`] below.
+const FIRST_ENTRY: i16 = 12;
 
 /// Rows between entries.
-const ENTRY_GAP: i16 = 10;
+const ENTRY_GAP: i16 = 9;
 
 /// A game in the menu.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -26,6 +26,8 @@ pub enum Game {
     Volley,
     /// Lever, gate, key and door in a maze.
     Dungeon,
+    /// A chart of generated star systems to browse.
+    Galaxy,
 }
 
 impl Game {
@@ -34,6 +36,7 @@ impl Game {
         match self {
             Self::Volley => "VOLLEY",
             Self::Dungeon => "DUNGEON",
+            Self::Galaxy => "GALAXY",
         }
     }
 }
@@ -56,12 +59,13 @@ impl Menu {
     pub fn update(&mut self, input: &Input) -> Option<Game> {
         self.frame = self.frame.wrapping_add(1);
 
-        let pad_moved =
-            input.pressed.is_pressed(Button::Up) || input.pressed.is_pressed(Button::Down);
-        if pad_moved || input.flick != Flick::None {
-            self.selected = match self.selected {
-                Game::Volley => Game::Dungeon,
-                Game::Dungeon => Game::Volley,
+        let up = input.pressed.is_pressed(Button::Up) || input.flick == Flick::Up;
+        let down = input.pressed.is_pressed(Button::Down) || input.flick == Flick::Down;
+        if up || down {
+            self.selected = match (self.selected, down) {
+                (Game::Volley, true) | (Game::Galaxy, false) => Game::Dungeon,
+                (Game::Dungeon, true) | (Game::Volley, false) => Game::Galaxy,
+                (Game::Galaxy, true) | (Game::Dungeon, false) => Game::Volley,
             };
             self.frame = 0;
         }
@@ -76,7 +80,7 @@ impl Menu {
     pub fn draw(&self, band: &mut Band<'_>, records: &Records) {
         band.text_centered("- GAMES -", 2);
 
-        for (row, game) in (0..).zip([Game::Volley, Game::Dungeon]) {
+        for (row, game) in (0..).zip([Game::Volley, Game::Dungeon, Game::Galaxy]) {
             let y = FIRST_ENTRY + row * ENTRY_GAP;
             if game == self.selected && (self.frame / BLINK) % 2 == 0 {
                 band.text(">", 34, y);
@@ -86,7 +90,7 @@ impl Menu {
 
         let mut rally = Line::default();
         let _ = uwrite!(rally, "BEST RALLY {}", records.best_rally);
-        band.text_centered(rally.as_bytes(), 37);
+        band.text_centered(rally.as_bytes(), 41);
 
         let mut streak = Line::default();
         let _ = uwrite!(
@@ -95,7 +99,7 @@ impl Menu {
             records.streak,
             records.best_streak
         );
-        band.text_centered(streak.as_bytes(), 46);
+        band.text_centered(streak.as_bytes(), 49);
 
         band.text_centered("PLAY >", 57);
     }

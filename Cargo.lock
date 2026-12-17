@@ -111,6 +111,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "avr-progmem"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e93a9dd7da8f4eb57c912367e337687e06a8db6452d8c89eeb9eff1e0d2ba2d"
+dependencies = [
+ "cfg-if",
+ "derivative",
+]
+
+[[package]]
 name = "bare-metal"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -158,6 +168,17 @@ name = "critical-section"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "790eea4361631c5e7d22598ecd5723ff611904e3344ce8720784c93e3d83d40b"
+
+[[package]]
+name = "derivative"
+version = "2.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fcc3dd5e9e9c0b295d6e1e4d811fb6f157d5ffd784b8d202fc62eac8035a770b"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 1.0.109",
+]
 
 [[package]]
 name = "displaydoc"
@@ -262,6 +283,7 @@ version = "0.1.0"
 dependencies = [
  "amaze",
  "arduino-hal",
+ "avr-progmem",
  "panic-halt",
  "ssd1306-ng",
  "ufmt",
@@ -708,18 +730,18 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "ssd1306-commands"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "78e6e1acb8b86a9a46878d3e9f463104ee226c7ab3e046bb59c634141f68ba65"
+checksum = "0705573ba9c5cbefb2773c60697ae7b7f86b45536b21ce5a24cf9410473b5503"
 dependencies = [
  "hardware-commands",
 ]
 
 [[package]]
 name = "ssd1306-ng"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e033c93dede150d33d27ca6fb6f444acf5b246456d3b6e912a4c32cbd88bb54"
+checksum = "76f99721ca241084e240cbf4f220b8cd8850a07f53df8fb78b5ffa2842b30522"
 dependencies = [
  "embedded-hal 1.0.0",
  "ssd1306-commands",

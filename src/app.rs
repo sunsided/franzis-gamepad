@@ -18,10 +18,14 @@
 //!     Paused --> Menu: quit
 //!     Volley --> GameOver: a side reaches 7
 //!     Dungeon --> Menu: escaped, then button
+//!     Menu --> Galaxy: pad right
+//!     Galaxy --> Paused: pad up
+//!     Paused --> Galaxy: resume
 //!     GameOver --> Menu: button
 //! ```
 
 mod dungeon;
+mod galaxy;
 mod game_over;
 mod menu;
 mod pause;
@@ -33,6 +37,7 @@ use handheld::pad::{Button, Buttons};
 use handheld::records::Records;
 
 use self::dungeon::{BLIND, Digging, Dungeon, Sight};
+use self::galaxy::Galaxy;
 use self::game_over::GameOver;
 use self::menu::{Game, Menu};
 use self::pause::{Choice, Pause};
@@ -126,6 +131,8 @@ enum Play {
     Volley(Volley),
     /// A Dungeon run.
     Dungeon(Dungeon),
+    /// Browsing the galaxy chart.
+    Galaxy(Galaxy),
 }
 
 impl Play {
@@ -133,7 +140,7 @@ impl Play {
     /// button back to the menu.
     const fn can_pause(&self) -> bool {
         match self {
-            Self::Volley(_) => true,
+            Self::Volley(_) | Self::Galaxy(_) => true,
             Self::Dungeon(dungeon) => !dungeon.has_escaped(),
         }
     }
@@ -219,6 +226,10 @@ impl App {
                 (_, true) => self.quit(),
                 (events, false) => events,
             },
+            Screen::Playing {
+                play: Play::Galaxy(galaxy),
+                ..
+            } => galaxy.update(input),
             Screen::Digging(_) => self.dig(),
             Screen::GameOver(game_over) => {
                 if !game_over.update(input) {
@@ -241,6 +252,7 @@ impl App {
     fn start(&mut self, game: Game) -> Events {
         let (play, name) = match game {
             Game::Volley => (Play::Volley(Volley::new(&mut self.rng)), "volley"),
+            Game::Galaxy => (Play::Galaxy(Galaxy::new()), "galaxy"),
             Game::Dungeon => {
                 self.screen = Screen::Digging(Digging::default());
                 return Events {
@@ -307,6 +319,10 @@ impl App {
                 play: Play::Dungeon(_),
                 ..
             } => Game::Dungeon,
+            Screen::Playing {
+                play: Play::Galaxy(_),
+                ..
+            } => Game::Galaxy,
             _ => Game::Volley,
         };
         self.screen = Screen::Menu(Menu::new(game));
@@ -347,6 +363,7 @@ impl Scene for App {
                 match play {
                     Play::Volley(game) => game.draw(band),
                     Play::Dungeon(dungeon) => dungeon.draw(band, &self.sight),
+                    Play::Galaxy(galaxy) => galaxy.draw(band),
                 }
 
                 if let Some(menu) = pause {

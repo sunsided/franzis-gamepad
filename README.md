@@ -35,7 +35,7 @@ this was measured on, the click never pulls D3 (or any other pin) LOW.
 
 ## Games
 
-The default firmware boots to a splash screen and a menu with two games. Pad up/down or the
+The default firmware boots to a splash screen and a menu with three games. Pad up/down or the
 stick pick one; pad right starts it (the joystick click does not work on this board). Pad up
 pauses either game: the in-game menu offers RESUME and QUIT TO MENU. Pad up/down or the stick
 choose, pad right confirms, pad left resumes; the stick never confirms.
@@ -66,6 +66,18 @@ find the key behind it, unlock the door and take the stairs out.
 - Every run is a new maze, generated on the chip with `amaze`'s allocation-free `fixed`
   module (8 × 6 cells). `amaze` is a path dependency on its unmerged `no-std` branch at
   `../../amaze`.
+
+### Galaxy
+
+A chart of procedurally generated star systems to browse: eight galaxies of 128 systems,
+all unfolding from three 16-bit seed words, nothing stored.
+
+- **Move the cursor** with the stick; the nearest system is selected.
+- **Pad right** opens the system's page: economy, government, tech level, population and a
+  description. **Pad left** goes back to the chart.
+- **Pad down** jumps to the next galaxy; after the eighth it comes back to the first.
+- The word lists and the font live in flash (`avr-progmem`): on this chip, ordinary constant
+  data is copied into the 2 KiB of RAM at start-up.
 
 ## Building
 
@@ -128,7 +140,7 @@ python3 tools/dump_flash.py /dev/ttyUSB0 build/app.bin --write
 | Path | What |
 |---|---|
 | `src/lib.rs` + modules | Board support: pad, joystick, buzzer (Timer0 tones), clock (Timer1), banded display with a 5×7 font, EEPROM records |
-| `src/main.rs`, `src/app/` | Game firmware: splash, menu, Volley, Dungeon (fixed-point raycaster) |
+| `src/main.rs`, `src/app/` | Game firmware: splash, menu, Volley, Dungeon (fixed-point raycaster), Galaxy |
 | `src/bin/input_map.rs` | Input-mapping diagnostic |
 | `sketches/oled_probe` | I2C scan and SSD1306 test pattern |
 | `sketches/input_map` | Arduino version of the input-mapping demo |

@@ -24,7 +24,8 @@ bench = false
 [dependencies]
 panic-halt = "1.0.0"
 ufmt = "0.2.0"
-ssd1306-ng = "0.1.0"
+avr-progmem = { version = "0.4.0", default-features = false }
+ssd1306-ng = "0.1.1"
 # Not yet published; the `no-std` branch adds the allocation-free `fixed` module.
 amaze = { path = "../../amaze/amaze", default-features = false }
 
